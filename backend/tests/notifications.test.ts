@@ -294,7 +294,7 @@ test('Expo push messages use the important channel for high-importance notificat
     importance: 'high',
     data: { importance: 'high', link: '/admin/leads/abc' },
   })
-  assert.equal(important.channelId, 'important')
+  assert.equal(important.channelId, 'quote-alerts')
   assert.equal(important.priority, 'high')
   assert.equal(important.subtitle, 'Important alert')
   assert.equal(important.data.importance, 'high')

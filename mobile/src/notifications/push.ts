@@ -2,12 +2,17 @@ import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
+import {
+  PUSH_CHANNEL_DEFAULT,
+  PUSH_CHANNEL_IMPORTANT,
+  PUSH_VIBRATION_PATTERN,
+} from '@mmc/shared'
 import { apiFetch } from '@/api/client'
 import { deleteStoredValue, getStoredValue, setStoredValue } from '@/lib/storage'
 
 export const PUSH_TOKEN_KEY = 'mmc_mobile_push_token'
-export const DEFAULT_CHANNEL_ID = 'default'
-export const IMPORTANT_CHANNEL_ID = 'important'
+export const DEFAULT_CHANNEL_ID = PUSH_CHANNEL_DEFAULT
+export const IMPORTANT_CHANNEL_ID = PUSH_CHANNEL_IMPORTANT
 const IMPORTANT_LIGHT_COLOR = '#f4c542'
 
 export type PushRegistrationStatus =
@@ -58,10 +63,10 @@ export async function ensureNotificationChannels() {
       lightColor: IMPORTANT_LIGHT_COLOR,
     })
     await Notifications.setNotificationChannelAsync(IMPORTANT_CHANNEL_ID, {
-      name: 'Important alerts',
+      name: 'Quote alerts',
       description: 'New quote requests and direct assignments',
       importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 300, 200, 300],
+      vibrationPattern: PUSH_VIBRATION_PATTERN,
       lightColor: IMPORTANT_LIGHT_COLOR,
       sound: 'default',
       enableVibrate: true,
@@ -85,6 +90,8 @@ export async function presentLocalNotification(
         subtitle: 'Important alert',
         body: notification.body || notification.title,
         sound: 'default',
+        vibrate: PUSH_VIBRATION_PATTERN,
+        priority: 'max',
         data: {
           notificationId: notification.id,
           type: notification.type,

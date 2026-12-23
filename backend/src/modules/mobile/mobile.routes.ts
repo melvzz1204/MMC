@@ -14,6 +14,7 @@ import {
   isExpoPushToken,
   registerPushToken,
   removePushToken,
+  sendTestPushForUser,
 } from '../../services/mobilePush.service'
 import { requirePermission } from '../../utils/access'
 import { AppError } from '../../utils/AppError'
@@ -207,6 +208,14 @@ export function createMobileRouter({ authLimiter }: { authLimiter: any }) {
       }
       const data = await registerPushToken(req.auth!.user.id, input)
       res.status(201).json({ success: true, data })
+    }),
+  )
+
+  router.post(
+    '/devices/test-push',
+    asyncHandler(async (req, res) => {
+      const data = await sendTestPushForUser(req.auth!.user.id)
+      res.json({ success: true, data })
     }),
   )
 

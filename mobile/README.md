@@ -85,9 +85,11 @@ Production builds require HTTPS for the API (Android blocks cleartext HTTP in re
 
 Remote push does not work in Expo Go; use a preview APK or development build. Push registration happens automatically after login (permission prompt) and can be retried from **Account**. On emulators/simulators push token registration is reported as unavailable.
 
-Push events currently cover new public quote requests (Admin/Manager/Viewer), lead assignments, and the existing project/task/team notification events. New quote requests and direct assignments are marked **Important**: they use the high-priority Android `important` channel, show a banner with sound even while the app is open, and appear with an Important badge in Alerts.
+Push events currently cover new public quote requests (Admin/Manager/Viewer), lead assignments, and the existing project/task/team notification events. New quote requests and direct assignments are marked **Important**: they use the max-priority Android `Quote alerts` channel (`quote-alerts`) with sound and a strong vibration pattern, show a banner even while the app is open, and appear with an Important badge in Alerts.
 
 If remote push is unavailable (Expo Go, simulators, or before EAS/Firebase setup), important alerts are shown as local notifications while the app is running and connected; in-app toasts remain the fallback when notification permission is denied. Tapping a push opens the related quote request when available; other links open the Notifications tab.
+
+After logging in on a physical device, **Account -> Send test alert** sends a real high-priority test push to that device and reports any Expo/FCM delivery error. Custom vibration patterns are Android-only; iOS uses the system notification sound/haptics behavior.
 
 ## Troubleshooting CORS / connectivity
 

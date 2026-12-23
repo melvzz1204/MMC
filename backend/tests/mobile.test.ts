@@ -352,6 +352,12 @@ test('mobile push device registration validates tokens and stores per-user devic
   assert.equal(invalid.status, 400)
   assert.equal(invalid.body.error.code, 'VALIDATION_ERROR')
 
+  const noDevice = await request(ctx.app)
+    .post('/api/mobile/devices/test-push')
+    .set(bearer(session.accessToken))
+  assert.equal(noDevice.status, 400)
+  assert.equal(noDevice.body.error.code, 'NO_DEVICE')
+
   const token = 'ExponentPushToken[test-device-token-123]'
   const registered = await request(ctx.app)
     .post('/api/mobile/devices')
@@ -363,6 +369,18 @@ test('mobile push device registration validates tokens and stores per-user devic
   const stored = await PushToken.findOne({ token }).lean()
   assert.ok(stored)
   assert.equal(String(stored.userId), admin.id)
+
+  const testPush = await request(ctx.app)
+    .post('/api/mobile/devices/test-push')
+    .set(bearer(session.accessToken))
+  assert.equal(testPush.status, 200)
+  assert.equal(testPush.body.data.tokenCount, 1)
+  assert.equal(testPush.body.data.skipped, true)
+  assert.equal(testPush.body.data.sent, 0)
+  assert.deepEqual(testPush.body.data.errors, [])
+
+  const unauthTest = await request(ctx.app).post('/api/mobile/devices/test-push')
+  assert.equal(unauthTest.status, 401)
 
   const removed = await request(ctx.app)
     .delete('/api/mobile/devices')

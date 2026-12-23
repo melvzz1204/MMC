@@ -11,6 +11,7 @@ import {
 import Constants from 'expo-constants'
 import { Ionicons } from '@expo/vector-icons'
 import { ROLE_LABELS, type Role } from '@mmc/shared'
+import { apiFetch } from '@/api/client'
 import { useAuth } from '@/auth/AuthContext'
 import { useNotifications } from '@/notifications/NotificationsContext'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -41,6 +42,9 @@ export default function AccountScreen() {
   const { pushStatus, enablePush } = useNotifications()
   const [signingOut, setSigningOut] = useState(false)
   const [enablingPush, setEnablingPush] = useState(false)
+  const [testingPush, setTestingPush] = useState(false)
+  const [testResult, setTestResult] = useState('')
+  const [testFailed, setTestFailed] = useState(false)
 
   if (!user) return null
 
@@ -72,6 +76,43 @@ export default function AccountScreen() {
       await enablePush()
     } finally {
       setEnablingPush(false)
+    }
+  }
+
+  async function handleTestPush() {
+    if (testingPush) return
+    setTestingPush(true)
+    setTestResult('')
+    setTestFailed(false)
+    try {
+      const result = await apiFetch<{
+        tokenCount: number
+        sent: number
+        failed: number
+        skipped: boolean
+        errors: Array<{ code: string; message: string }>
+      }>('/devices/test-push', { method: 'POST' })
+      if (result.sent > 0) {
+        setTestResult(
+          `Test alert accepted for ${result.sent} device${result.sent === 1 ? '' : 's'}. Check your notifications.`,
+        )
+      } else if (result.skipped) {
+        setTestFailed(true)
+        setTestResult('Push delivery is disabled on the server in this environment.')
+      } else {
+        const firstError = result.errors?.[0]
+        setTestFailed(true)
+        setTestResult(
+          firstError
+            ? `Delivery failed: ${firstError.code}${firstError.message ? ` - ${firstError.message}` : ''}`
+            : 'Test alert was not delivered. Check the server push credentials.',
+        )
+      }
+    } catch (caught) {
+      setTestFailed(true)
+      setTestResult(caught instanceof Error ? caught.message : 'Could not send the test alert.')
+    } finally {
+      setTestingPush(false)
     }
   }
 
@@ -112,6 +153,26 @@ export default function AccountScreen() {
             />
           ) : null}
         </Card>
+
+        {pushStatus === 'registered' && Platform.OS !== 'web' ? (
+          <Card style={styles.testCard}>
+            <Text style={styles.testHint}>
+              Verify the notification banner, sound, and vibration on this phone.
+            </Text>
+            <Button
+              label={testingPush ? 'Sending...' : 'Send test alert'}
+              variant="outline"
+              compact
+              loading={testingPush}
+              onPress={() => void handleTestPush()}
+            />
+            {testResult ? (
+              <Text style={[styles.testResult, testFailed && styles.testResultFailed]}>
+                {testResult}
+              </Text>
+            ) : null}
+          </Card>
+        ) : null}
 
         <Pressable
           accessibilityRole="button"
@@ -177,10 +238,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    marginBottom: 22,
+    marginBottom: 10,
   },
   pushDot: { width: 8, height: 8, borderRadius: 4 },
   pushStatus: { flex: 1, fontSize: 12.5, color: colors.steel, lineHeight: 18 },
+  testCard: { marginBottom: 22, gap: 10 },
+  testHint: { fontSize: 12.5, lineHeight: 18, color: colors.steel },
+  testResult: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: colors.success },
+  testResultFailed: { color: colors.danger },
   signOut: {
     minHeight: 48,
     borderRadius: 14,

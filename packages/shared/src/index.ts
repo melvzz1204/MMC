@@ -299,6 +299,10 @@ export const mobileDeviceDeleteSchema = z.object({
   token: z.string().trim().min(10).max(300),
 })
 
+export const PUSH_CHANNEL_DEFAULT = 'default'
+export const PUSH_CHANNEL_IMPORTANT = 'quote-alerts'
+export const PUSH_VIBRATION_PATTERN: number[] = [0, 450, 200, 450, 200, 700]
+
 export const userUpdateSchema = z.object({
   fullName: z.string().trim().min(2).max(100).optional(),
   role: z.enum(ROLES).optional(),
