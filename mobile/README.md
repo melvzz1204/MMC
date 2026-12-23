@@ -21,19 +21,22 @@ Native Android/iOS companion for the MMC Operations dashboard. Phase 1 covers:
 # From repo root
 npm install
 
-# Copy and adjust the API URL
-Copy-Item mobile\.env.example mobile\.env
+# Local development API URL (Expo loads this automatically during `expo start`)
+# Example: EXPO_PUBLIC_API_URL=http://192.168.1.77:5050/api
+New-Item mobile\.env.development -ItemType File -Force
 
-# Start the Expo dev server
+# Start the Expo dev server (restart with -c after changing .env files)
 npm run mobile
 ```
+
+`mobile/.env` holds the deployed API URL used for preview/production updates, while `mobile/.env.development` overrides it for local testing only (both are gitignored). After changing env values, restart Expo with `npx expo start -c`.
 
 Default API URLs when `EXPO_PUBLIC_API_URL` is not set:
 
 - Android emulator: `http://10.0.2.2:5050/api`
 - iOS simulator: `http://localhost:5050/api`
 
-Physical phones cannot reach `localhost` — set `EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:5050/api` and ensure the backend is reachable on that port.
+Physical phones cannot reach `localhost` — set `EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:5050/api` in `mobile/.env.development` and ensure the backend is reachable on that port.
 
 WebSocket realtime connects to the same API host at `/api/mobile/ws` using a short-lived ticket issued by `POST /api/mobile/realtime/ticket`.
 
