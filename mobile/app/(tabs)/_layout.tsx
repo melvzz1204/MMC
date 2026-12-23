@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from '@/auth/AuthContext'
 import { useNotifications } from '@/notifications/NotificationsContext'
 import { colors } from '@/theme/colors'
@@ -19,6 +20,7 @@ function tabIcon(active: IconName, inactive: IconName) {
 export default function TabsLayout() {
   const { canViewWebsiteAnalytics } = useAuth()
   const { unreadCount } = useNotifications()
+  const insets = useSafeAreaInsets()
 
   return (
     <Tabs
@@ -30,9 +32,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.ink,
           borderTopColor: 'rgba(255,255,255,0.08)',
-          height: 66,
+          height: 68 + insets.bottom,
           paddingTop: 8,
-          paddingBottom: 9,
+          paddingBottom: 10 + insets.bottom,
         },
         tabBarLabelStyle: {
           fontSize: 9,
