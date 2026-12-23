@@ -85,10 +85,22 @@ export interface AppConfig {
   sessionAbsoluteHours: number
   appBaseUrl: string
   trustProxy: boolean
+  inlineWorker: boolean
   uploadDir: string
   uploadMaxBytes: number
+  storage: StorageConfig
   smtp: SmtpConfig
   expoAccessToken: string
+}
+
+export interface StorageConfig {
+  driver: 'local' | 's3'
+  s3Endpoint: string
+  s3Region: string
+  s3Bucket: string
+  s3AccessKeyId: string
+  s3SecretAccessKey: string
+  s3ForcePathStyle: boolean
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -107,6 +119,33 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   const nodeEnv = env.NODE_ENV || 'development'
 
+  const storageDriver = String(env.STORAGE_DRIVER ?? 'local').trim().toLowerCase()
+  if (storageDriver !== 'local' && storageDriver !== 's3') {
+    throw new Error('STORAGE_DRIVER must be either local or s3.')
+  }
+  const s3: StorageConfig = {
+    driver: storageDriver,
+    s3Endpoint: String(env.S3_ENDPOINT ?? '').trim(),
+    s3Region: String(env.S3_REGION ?? 'auto').trim() || 'auto',
+    s3Bucket: String(env.S3_BUCKET ?? '').trim(),
+    s3AccessKeyId: String(env.S3_ACCESS_KEY_ID ?? '').trim(),
+    s3SecretAccessKey: String(env.S3_SECRET_ACCESS_KEY ?? '').trim(),
+    s3ForcePathStyle: parseBoolean(env.S3_FORCE_PATH_STYLE),
+  }
+  if (s3.driver === 's3') {
+    const missing = [
+      ['S3_ENDPOINT', s3.s3Endpoint],
+      ['S3_BUCKET', s3.s3Bucket],
+      ['S3_ACCESS_KEY_ID', s3.s3AccessKeyId],
+      ['S3_SECRET_ACCESS_KEY', s3.s3SecretAccessKey],
+    ]
+      .filter(([, value]) => !value)
+      .map(([name]) => name)
+    if (missing.length > 0) {
+      throw new Error(`STORAGE_DRIVER=s3 requires ${missing.join(', ')}.`)
+    }
+  }
+
   return {
     nodeEnv,
     isProduction: nodeEnv === 'production',
@@ -124,8 +163,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     ),
     appBaseUrl: resolveAppBaseUrl(env.APP_BASE_URL),
     trustProxy: parseBoolean(env.TRUST_PROXY),
+    inlineWorker: parseBoolean(env.INLINE_WORKER),
     uploadDir: path.resolve(backendRoot, env.UPLOAD_DIR || 'data/uploads'),
     uploadMaxBytes: parsePositiveInteger(env.UPLOAD_MAX_BYTES, 'UPLOAD_MAX_BYTES', 10 * 1024 * 1024),
+    storage: s3,
     smtp: {
       host: String(env.SMTP_HOST ?? '').trim(),
       port: parsePositiveInteger(env.SMTP_PORT, 'SMTP_PORT', 587),

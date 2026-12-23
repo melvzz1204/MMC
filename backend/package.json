@@ -16,6 +16,7 @@
     "import-leads": "tsx src/scripts/importLegacyLeads.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1196.0",
     "@mmc/shared": "^1.0.0",
     "argon2": "^0.45.3",
     "bcryptjs": "^3.0.3",

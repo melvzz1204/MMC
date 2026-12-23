@@ -72,8 +72,18 @@ export function createTestContext(options: { quoteLimiter?: any; authLimiter?: a
     sessionAbsoluteHours: 12,
     appBaseUrl: 'http://localhost:5180/admin',
     trustProxy: false,
+    inlineWorker: false,
     uploadDir: sharedUploadDir,
     uploadMaxBytes: 2 * 1024 * 1024,
+    storage: {
+      driver: 'local',
+      s3Endpoint: '',
+      s3Region: 'auto',
+      s3Bucket: '',
+      s3AccessKeyId: '',
+      s3SecretAccessKey: '',
+      s3ForcePathStyle: false,
+    },
     smtp: { host: '', port: 587, secure: false, user: '', pass: '', from: '', notifyTo: '' },
     expoAccessToken: '',
   }

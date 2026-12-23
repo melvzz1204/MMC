@@ -1,5 +1,3 @@
-import { createReadStream } from 'node:fs'
-import { mkdir, stat, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
@@ -16,6 +14,7 @@ import { AppError } from '../../utils/AppError'
 import { asyncHandler } from '../../utils/asyncHandler'
 import { parseStringQuery } from '../../utils/dates'
 import { recordAudit } from '../../services/audit.service'
+import { createFileStorage } from '../../services/fileStorage.service'
 
 const ALLOWED_TYPES: Record<string, { mime: string; label: string }> = {
   '.jpg': { mime: 'image/jpeg', label: 'JPEG image' },
@@ -73,6 +72,7 @@ export async function assertEntityAccess(auth: NonNullable<Express.Request['auth
 
 export function createFileAdminRouter({ config }: { config: AppConfig }) {
   const router = Router()
+  const storage = createFileStorage(config)
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: config.uploadMaxBytes, files: 1 },
@@ -113,8 +113,7 @@ export function createFileAdminRouter({ config }: { config: AppConfig }) {
       }
 
       const storageKey = `${randomUUID()}${extension}`
-      await mkdir(config.uploadDir, { recursive: true })
-      await writeFile(path.join(config.uploadDir, storageKey), file.buffer)
+      await storage.put(storageKey, file.buffer, typeInfo.mime)
 
       const record = await FileRecord.create({
         entityType,
@@ -158,17 +157,7 @@ export function createFileAdminRouter({ config }: { config: AppConfig }) {
       if (!record) throw new AppError('File not found.', { status: 404, code: 'NOT_FOUND' })
       await assertEntityAccess(req.auth!, record.entityType, String(record.entityId))
 
-      const absolutePath = path.resolve(config.uploadDir, record.storageKey)
-      const resolvedRoot = path.resolve(config.uploadDir)
-      if (!absolutePath.startsWith(resolvedRoot + path.sep)) {
-        throw new AppError('File not found.', { status: 404, code: 'NOT_FOUND' })
-      }
-      try {
-        await stat(absolutePath)
-      } catch {
-        throw new AppError('File not found.', { status: 404, code: 'NOT_FOUND' })
-      }
-
+      const stream = await storage.open(record.storageKey)
       const inline =
         req.query.inline === '1' && ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'].includes(record.mimeType)
       res.setHeader('Content-Type', record.mimeType)
@@ -179,7 +168,8 @@ export function createFileAdminRouter({ config }: { config: AppConfig }) {
         'Content-Disposition',
         `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(record.originalName)}`,
       )
-      createReadStream(absolutePath).pipe(res)
+      stream.on('error', () => res.destroy())
+      stream.pipe(res)
     }),
   )
 
@@ -193,7 +183,7 @@ export function createFileAdminRouter({ config }: { config: AppConfig }) {
       if (req.auth!.user.role === 'staff' && String(record.uploadedBy) !== req.auth!.user.id) {
         throw new AppError('You can only remove files you uploaded.', { status: 403, code: 'FORBIDDEN' })
       }
-      await unlink(path.resolve(config.uploadDir, record.storageKey)).catch(() => undefined)
+      await storage.remove(record.storageKey)
       await FileRecord.deleteOne({ _id: record._id })
       await recordAudit({
         actor: req.auth!.user,

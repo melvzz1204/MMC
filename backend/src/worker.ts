@@ -1,10 +1,8 @@
 import { loadConfig } from './config/env'
 import { connectDatabase, disconnectDatabase } from './db/connect'
 import { ensureDefaults } from './db/seed'
-import { processAvailableJobs, scheduleNextDigest } from './jobs/processor'
+import { startWorkerLoop } from './jobs/workerLoop'
 import { createMailService } from './services/mail.service'
-
-const pollMs = 3000
 
 async function start() {
   const config = loadConfig()
@@ -16,27 +14,17 @@ async function start() {
   await ensureDefaults()
 
   const mailService = createMailService({ smtp: config.smtp, logger: console })
-  await scheduleNextDigest()
   console.log(`MMC worker started (${mailService.enabled ? 'email enabled' : 'email notifications disabled'}).`)
 
-  let running = true
-  const stop = () => {
-    running = false
+  const loop = startWorkerLoop({ mailService, logger: console })
+  const stop = async () => {
+    loop.stop()
+    await loop.done.catch(() => undefined)
+    await disconnectDatabase()
   }
-  process.on('SIGINT', stop)
-  process.on('SIGTERM', stop)
-
-  while (running) {
-    let processed = 0
-    try {
-      processed = await processAvailableJobs({ mailService, logger: console })
-    } catch (error: any) {
-      console.error(`Worker loop error (${error?.name ?? 'Error'}).`)
-    }
-    if (!running) break
-    await new Promise((resolve) => setTimeout(resolve, processed > 0 ? 250 : pollMs))
-  }
-
+  process.on('SIGINT', () => void stop().finally(() => process.exit(0)))
+  process.on('SIGTERM', () => void stop().finally(() => process.exit(0)))
+  await loop.done
   await disconnectDatabase()
 }
 
