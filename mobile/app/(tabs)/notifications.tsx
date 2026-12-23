@@ -61,8 +61,8 @@ export default function NotificationsScreen() {
         title="Alerts"
         subtitle={
           unreadCount > 0
-            ? `${unreadCount} unread update${unreadCount === 1 ? '' : 's'}`
-            : 'Live operations updates'
+            ? `${unreadCount} unread alert${unreadCount === 1 ? '' : 's'}`
+            : 'No unread alerts'
         }
         showBell={false}
       />
@@ -87,7 +87,7 @@ export default function NotificationsScreen() {
           </Pressable>
         </View>
         <Button
-          label="Mark all read"
+          label="Mark all as read"
           variant="ghost"
           compact
           disabled={unreadCount === 0}
@@ -111,7 +111,7 @@ export default function NotificationsScreen() {
           <ErrorState message={error} onRetry={() => void refresh()} />
         ) : visible.length === 0 ? (
           <EmptyState
-            title={filter === 'unread' ? 'Nothing unread' : 'No notifications'}
+            title={filter === 'unread' ? 'No unread alerts' : 'No alerts yet'}
           />
         ) : (
           visible.map((notification) => (

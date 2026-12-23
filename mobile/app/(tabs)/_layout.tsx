@@ -68,7 +68,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="analytics"
         options={{
-          title: 'Analytics',
+          title: 'Stats',
           href: canViewWebsiteAnalytics ? undefined : null,
           tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline'),
         }}

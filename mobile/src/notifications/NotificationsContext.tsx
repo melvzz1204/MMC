@@ -95,7 +95,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       if (version !== loadVersion.current) return
       if (!silent) {
         setError(
-          caught instanceof Error ? caught.message : 'Could not load notifications.',
+          caught instanceof Error ? caught.message : 'Could not load alerts.',
         )
       }
     } finally {

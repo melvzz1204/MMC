@@ -62,7 +62,7 @@ export default function LoginScreen() {
             <Text style={styles.brandTitle}>
               MMC <Text style={styles.brandTitleGold}>OPS</Text>
             </Text>
-            <Text style={styles.brandSub}>Construction Operations Suite</Text>
+            <Text style={styles.brandSub}>Construction Management App</Text>
           </View>
         </SafeAreaView>
       </View>
@@ -79,7 +79,7 @@ export default function LoginScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Welcome Back</Text>
             <Text style={styles.cardSubtitle}>
-              Sign in to access your operations dashboard
+              Sign in to manage your quotes and projects
             </Text>
 
             {error ? (
@@ -160,7 +160,7 @@ export default function LoginScreen() {
                 <ActivityIndicator color={colors.ink} />
               ) : (
                 <>
-                  <Text style={styles.submitText}>Sign in to dashboard</Text>
+                  <Text style={styles.submitText}>Sign in</Text>
                   <Ionicons name="arrow-forward" size={16} color={colors.ink} />
                 </>
               )}
@@ -169,12 +169,12 @@ export default function LoginScreen() {
             <View style={styles.secureRow}>
               <Ionicons name="shield-checkmark-outline" size={14} color={colors.steel} />
               <Text style={styles.secureText}>
-                Secured staff access · Session stays signed in on this device
+                For MMC staff only · You will stay signed in on this phone
               </Text>
             </View>
           </View>
 
-          <Text style={styles.helper}>Need help? Contact Operations Support.</Text>
+          <Text style={styles.helper}>Need help? Contact the MMC office.</Text>
           <Text style={styles.version}>
             MMC Ops · v{Constants.expoConfig?.version ?? '1.0.0'}
           </Text>

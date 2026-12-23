@@ -76,11 +76,11 @@ export default function AnalyticsScreen() {
   if (!canViewWebsiteAnalytics) {
     return (
       <Screen>
-        <ScreenHeader title="Analytics" showBell={false} />
+        <ScreenHeader title="Website Stats" showBell={false} />
         <View style={styles.padded}>
           <EmptyState
-            title="Analytics unavailable"
-            description="Staff accounts do not include website analytics."
+            title="Website stats unavailable"
+            description="Staff accounts cannot view website stats."
           />
         </View>
       </Screen>
@@ -89,7 +89,7 @@ export default function AnalyticsScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Analytics" subtitle="Website performance & conversion" />
+      <ScreenHeader title="Website Stats" subtitle="Website visits and form activity" />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -129,13 +129,13 @@ export default function AnalyticsScreen() {
         </View>
 
         {query.isLoading ? (
-          <LoadingState label="Loading analytics..." />
+          <LoadingState label="Loading website stats..." />
         ) : query.isError ? (
           <ErrorState
             message={
               query.error instanceof ApiError
                 ? query.error.message
-                : 'Could not load analytics.'
+                : 'Could not load website stats.'
             }
             onRetry={() => void query.refetch()}
           />
@@ -162,7 +162,7 @@ export default function AnalyticsScreen() {
               />
               <KpiTile
                 icon="flash-outline"
-                label="CTA Clicks"
+                label="Button Clicks"
                 value={formatNumber(data.ctaClicks)}
                 tone="gold"
               />
@@ -171,7 +171,7 @@ export default function AnalyticsScreen() {
             <Card style={styles.chartCard}>
               <View style={styles.cardHeadRow}>
                 <View>
-                  <Text style={styles.eyebrow}>Page views & traffic trends</Text>
+                  <Text style={styles.eyebrow}>Page views over time</Text>
                   <Text style={styles.cardSubtitle}>
                     {formatNumber(data.pageViews)} views across {data.meta.days} days
                   </Text>
@@ -188,9 +188,9 @@ export default function AnalyticsScreen() {
             </Card>
 
             <Card style={styles.listCard}>
-              <Text style={styles.eyebrow}>Traffic sources</Text>
+              <Text style={styles.eyebrow}>Where visitors came from</Text>
               {data.sources.length === 0 ? (
-                <Text style={styles.mutedText}>No sources yet.</Text>
+                <Text style={styles.mutedText}>No visitor sources yet.</Text>
               ) : (
                 data.sources.slice(0, 5).map((source) => (
                   <BreakdownRow
@@ -204,9 +204,9 @@ export default function AnalyticsScreen() {
             </Card>
 
             <Card style={styles.listCard}>
-              <Text style={styles.eyebrow}>Top performing CTAs</Text>
+              <Text style={styles.eyebrow}>Most clicked buttons</Text>
               {data.topCtas.length === 0 ? (
-                <Text style={styles.mutedText}>No CTA clicks yet.</Text>
+                <Text style={styles.mutedText}>No button clicks yet.</Text>
               ) : (
                 data.topCtas.slice(0, 5).map((cta) => (
                   <BreakdownRow
@@ -221,7 +221,7 @@ export default function AnalyticsScreen() {
             </Card>
 
             <Card style={styles.funnelCard}>
-              <Text style={styles.eyebrow}>Conversion funnel</Text>
+              <Text style={styles.eyebrow}>From visit to quote form</Text>
               <View style={styles.funnelRow}>
                 <FunnelStep
                   value={formatNumber(data.uniqueVisitors)}
@@ -230,7 +230,7 @@ export default function AnalyticsScreen() {
                 <FunnelArrow />
                 <FunnelStep
                   value={formatNumber(data.ctaClicks)}
-                  label="CTA Clicks"
+                  label="Button Clicks"
                   meta={rate(data.ctaClicks, data.uniqueVisitors, 1)}
                 />
                 <FunnelArrow />
@@ -241,12 +241,12 @@ export default function AnalyticsScreen() {
                 />
               </View>
               <Text style={styles.funnelNote}>
-                Conversion rates are measured against unique visitors.
+                Percentages are based on total visitors.
               </Text>
             </Card>
 
             <Card style={styles.listCard}>
-              <Text style={styles.eyebrow}>Top pages</Text>
+              <Text style={styles.eyebrow}>Most viewed pages</Text>
               {data.topPages.length === 0 ? (
                 <Text style={styles.mutedText}>No page views yet.</Text>
               ) : (
@@ -262,7 +262,7 @@ export default function AnalyticsScreen() {
               )}
             </Card>
 
-            <Text style={styles.footnote}>Consent-based first-party analytics only.</Text>
+            <Text style={styles.footnote}>We only count anonymous website visits and clicks.</Text>
           </>
         ) : null}
       </ScrollView>

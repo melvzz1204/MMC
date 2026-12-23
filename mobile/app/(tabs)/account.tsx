@@ -20,12 +20,12 @@ import { initials } from '@/lib/format'
 import { colors } from '@/theme/colors'
 
 const pushStatusCopy: Record<string, string> = {
-  idle: 'Checking device support...',
-  registered: 'Enabled on this device.',
-  denied: 'Permission denied in device settings.',
-  unavailable: 'Remote push requires a physical device. Important alerts still show while the app is active.',
-  'not-configured': 'Add an EAS project ID for background push. Important alerts still show while the app is active.',
-  error: 'Could not register this device.',
+  idle: 'Checking phone settings...',
+  registered: 'Push alerts are on for this phone.',
+  denied: 'Notifications are blocked in your phone settings.',
+  unavailable: 'Push alerts only work on a real phone. Important alerts still show while the app is open.',
+  'not-configured': 'Push alerts are not set up for background use yet. Important alerts still show while the app is open.',
+  error: 'Could not turn on push alerts for this phone.',
 }
 
 const pushStatusColors: Record<string, string> = {
@@ -94,18 +94,18 @@ export default function AccountScreen() {
       }>('/devices/test-push', { method: 'POST' })
       if (result.sent > 0) {
         setTestResult(
-          `Test alert accepted for ${result.sent} device${result.sent === 1 ? '' : 's'}. Check your notifications.`,
+          `Test alert sent. Check your phone's notifications.`,
         )
       } else if (result.skipped) {
         setTestFailed(true)
-        setTestResult('Push delivery is disabled on the server in this environment.')
+        setTestResult('Test alerts are turned off on the server.')
       } else {
         const firstError = result.errors?.[0]
         setTestFailed(true)
         setTestResult(
           firstError
-            ? `Delivery failed: ${firstError.code}${firstError.message ? ` - ${firstError.message}` : ''}`
-            : 'Test alert was not delivered. Check the server push credentials.',
+            ? `Could not send: ${firstError.message || firstError.code}`
+            : 'Test alert was not sent. Please check the server settings.',
         )
       }
     } catch (caught) {
@@ -118,7 +118,7 @@ export default function AccountScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Account" subtitle="Profile, alerts & security" showBell={false} />
+      <ScreenHeader title="Account" subtitle="Your profile and phone alerts" showBell={false} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={styles.profileCard}>
@@ -132,7 +132,7 @@ export default function AccountScreen() {
           </View>
         </Card>
 
-        <Text style={styles.sectionLabel}>Push notifications</Text>
+        <Text style={styles.sectionLabel}>Phone alerts</Text>
         <Card style={styles.pushCard}>
           <View
             style={[
@@ -145,7 +145,7 @@ export default function AccountScreen() {
           </Text>
           {pushStatus !== 'unavailable' ? (
             <Button
-              label={pushStatus === 'registered' ? 'Refresh' : 'Enable'}
+              label={pushStatus === 'registered' ? 'Check Again' : 'Turn On'}
               variant="outline"
               compact
               loading={enablingPush}
@@ -157,7 +157,7 @@ export default function AccountScreen() {
         {pushStatus === 'registered' && Platform.OS !== 'web' ? (
           <Card style={styles.testCard}>
             <Text style={styles.testHint}>
-              Verify the notification banner, sound, and vibration on this phone.
+              Send a test alert to check the sound and vibration on this phone.
             </Text>
             <Button
               label={testingPush ? 'Sending...' : 'Send test alert'}

@@ -87,7 +87,7 @@ async function request<T>(
       body,
     })
   } catch {
-    throw new ApiError('Could not reach the server. Check your connection and try again.', {
+    throw new ApiError('Cannot connect to the server. Please check your internet connection.', {
       code: 'NETWORK_ERROR',
     })
   }

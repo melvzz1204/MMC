@@ -113,20 +113,20 @@ export default function HomeScreen() {
               onPress={() => router.push('/(tabs)/quotes')}
               style={({ pressed }) => [styles.primaryCta, pressed && { opacity: 0.8 }]}
             >
-              <Text style={styles.primaryCtaText}>All Quotes</Text>
+              <Text style={styles.primaryCtaText}>View Quotes</Text>
               <Ionicons name="arrow-forward" size={14} color={colors.ink} />
             </Pressable>
           </View>
 
           <Card style={styles.healthCard}>
-            <Text style={styles.eyebrow}>Pipeline health (7 days)</Text>
+            <Text style={styles.eyebrow}>Quote requests (last 7 days)</Text>
             <View style={styles.healthValueRow}>
               <Text style={styles.healthValue}>{formatNumber(kpis.newLeads)}</Text>
-              <Text style={styles.healthUnit}>new quote requests</Text>
+              <Text style={styles.healthUnit}>new requests</Text>
             </View>
             <Text style={styles.healthSub}>
-              {formatNumber(kpis.openLeads)} open in pipeline ·{' '}
-              {formatNumber(kpis.uncontactedLeads)} uncontacted
+              {formatNumber(kpis.openLeads)} open ·{' '}
+              {formatNumber(kpis.uncontactedLeads)} not contacted yet
             </Text>
             <View style={styles.chipRow}>
               <MetricChip
@@ -141,7 +141,7 @@ export default function HomeScreen() {
               />
               <MetricChip
                 tone="gold"
-                label={`${kpis.uncontactedLeads} Uncontacted`}
+                label={`${kpis.uncontactedLeads} Needs Contact`}
                 onPress={() => router.push('/(tabs)/quotes?filter=uncontacted')}
               />
               <MetricChip
@@ -153,15 +153,15 @@ export default function HomeScreen() {
           </Card>
 
           <Card style={styles.alertsCard}>
-            <Text style={styles.eyebrow}>Today's follow-ups & alerts</Text>
+            <Text style={styles.eyebrow}>Today's alerts</Text>
             {hasAlerts ? (
               <View style={styles.alertList}>
                 {kpis.overdueFollowUps > 0 ? (
                   <AlertRow
                     icon="alert-circle-outline"
                     tone="red"
-                    title="Overdue follow-ups"
-                    detail={`${kpis.overdueFollowUps} quote request${kpis.overdueFollowUps === 1 ? '' : 's'} need attention today`}
+                    title="Follow-up needed"
+                    detail={`${kpis.overdueFollowUps} request${kpis.overdueFollowUps === 1 ? ' is' : 's are'} past due for a follow-up`}
                     onPress={() => router.push('/(tabs)/quotes?filter=overdue')}
                   />
                 ) : null}
@@ -169,8 +169,8 @@ export default function HomeScreen() {
                   <AlertRow
                     icon="time-outline"
                     tone="blue"
-                    title="Uncontacted leads"
-                    detail={`${kpis.uncontactedLeads} waiting · oldest ${formatCompactDuration(kpis.oldestUncontactedHours)}`}
+                    title="New leads waiting"
+                    detail={`${kpis.uncontactedLeads} waiting · longest wait ${formatCompactDuration(kpis.oldestUncontactedHours)}`}
                     onPress={() => router.push('/(tabs)/quotes?filter=uncontacted')}
                   />
                 ) : null}
@@ -193,7 +193,7 @@ export default function HomeScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.alertTitle}>All caught up</Text>
-                  <Text style={styles.alertDetail}>No overdue follow-ups or waiting leads.</Text>
+                  <Text style={styles.alertDetail}>Nothing needs your attention right now.</Text>
                 </View>
               </View>
             )}
@@ -207,7 +207,7 @@ export default function HomeScreen() {
             >
               <Card style={styles.websiteCard}>
                 <View style={styles.cardHeadRow}>
-                  <Text style={styles.eyebrow}>Website leads (last 7 days)</Text>
+                  <Text style={styles.eyebrow}>Website activity (last 7 days)</Text>
                   <Ionicons name="chevron-forward" size={16} color={colors.steel} />
                 </View>
                 <View style={styles.websiteStats}>
@@ -221,7 +221,7 @@ export default function HomeScreen() {
                   />
                   <WebsiteStat
                     value={formatNumber(data.website.ctaClicks)}
-                    label="CTA Clicks"
+                    label="Button Clicks"
                   />
                 </View>
               </Card>
@@ -229,7 +229,7 @@ export default function HomeScreen() {
           ) : null}
 
           <View style={styles.sectionRow}>
-            <Text style={styles.sectionTitle}>Latest quotes</Text>
+            <Text style={styles.sectionTitle}>Latest quote requests</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/(tabs)/quotes')}
@@ -242,7 +242,7 @@ export default function HomeScreen() {
           {data.latestLeads.length === 0 ? (
             <EmptyState
               title="No quote requests yet"
-              description="New quote requests from the website will appear here."
+              description="Requests from the website will show up here."
             />
           ) : (
             data.latestLeads.map((lead) => (

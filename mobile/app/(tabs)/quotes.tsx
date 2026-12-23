@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { LEAD_STATUSES, LEAD_STATUS_LABELS } from '@mmc/shared'
+import { LEAD_STATUSES } from '@mmc/shared'
 import { apiFetch, ApiError } from '@/api/client'
 import type { LeadSummary, LeadsPage } from '@/api/types'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -25,16 +25,17 @@ import {
   Screen,
 } from '@/components/ui'
 import { formatNumber } from '@/lib/format'
+import { leadStatusLabel } from '@/lib/leadStatus'
 import { colors } from '@/theme/colors'
 
 type QuickFilter = 'all' | 'uncontacted' | 'overdue' | 'mine' | 'website'
 
 const QUICK_FILTERS: Array<{ key: QuickFilter; label: string }> = [
   { key: 'all', label: 'All' },
-  { key: 'uncontacted', label: 'Uncontacted' },
+  { key: 'uncontacted', label: 'Needs Contact' },
   { key: 'overdue', label: 'Overdue' },
-  { key: 'mine', label: 'Mine' },
-  { key: 'website', label: 'Website' },
+  { key: 'mine', label: 'Assigned to Me' },
+  { key: 'website', label: 'From Website' },
 ]
 
 export default function QuotesScreen() {
@@ -98,11 +99,11 @@ export default function QuotesScreen() {
   const header = (
     <View>
       <ScreenHeader
-        title="Quotes & Estimates"
+        title="Quote Requests"
         subtitle={
           totalQuotes !== undefined
-            ? `${formatNumber(totalQuotes)} quote request${totalQuotes === 1 ? '' : 's'}`
-            : 'Incoming quote requests'
+            ? `${formatNumber(totalQuotes)} request${totalQuotes === 1 ? '' : 's'}`
+            : 'Incoming requests'
         }
       />
       <View style={styles.controls}>
@@ -115,7 +116,7 @@ export default function QuotesScreen() {
               if (!value) setSearch('')
             }}
             onSubmitEditing={() => setSearch(searchInput)}
-            placeholder="Search clients, services, location..."
+            placeholder="Search name, service, or location"
             placeholderTextColor="rgba(82,99,116,0.6)"
             autoCapitalize="none"
             returnKeyType="search"
@@ -158,7 +159,7 @@ export default function QuotesScreen() {
             style={[styles.statusChip, !statusFilter && styles.statusChipActive]}
           >
             <Text style={[styles.statusChipText, !statusFilter && styles.statusChipTextActive]}>
-              Any status
+              All Statuses
             </Text>
           </Pressable>
           {LEAD_STATUSES.map((status) => {
@@ -170,7 +171,7 @@ export default function QuotesScreen() {
                 style={[styles.statusChip, active && styles.statusChipActive]}
               >
                 <Text style={[styles.statusChipText, active && styles.statusChipTextActive]}>
-                  {LEAD_STATUS_LABELS[status]}
+                  {leadStatusLabel(status, status)}
                 </Text>
               </Pressable>
             )
@@ -195,7 +196,7 @@ export default function QuotesScreen() {
               message={
                 query.error instanceof ApiError
                   ? query.error.message
-                  : 'Could not load quotes.'
+                  : 'Could not load quote requests.'
               }
               onRetry={() => void query.refetch()}
             />
@@ -211,7 +212,7 @@ export default function QuotesScreen() {
           ListHeaderComponent={header}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
-              <EmptyState title="No quotes found" />
+              <EmptyState title="No quote requests found" />
             </View>
           }
           ListFooterComponent={

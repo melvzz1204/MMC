@@ -44,7 +44,11 @@ import {
   styles as uiStyles,
 } from '@/components/ui'
 import { formatDateTime } from '@/lib/format'
-import { leadStatusTone } from '@/lib/leadStatus'
+import {
+  leadStatusLabel,
+  leadStatusTone,
+  simplifyStatusText,
+} from '@/lib/leadStatus'
 import { colors, shadows } from '@/theme/colors'
 
 type FollowUpChoice = 'today' | 'tomorrow' | 'three_days' | 'next_week' | 'clear'
@@ -54,7 +58,7 @@ const FOLLOW_UP_CHOICES: Array<{ key: FollowUpChoice; label: string }> = [
   { key: 'tomorrow', label: 'Tomorrow 9:00 AM' },
   { key: 'three_days', label: 'In 3 days' },
   { key: 'next_week', label: 'Next week' },
-  { key: 'clear', label: 'Clear follow-up' },
+  { key: 'clear', label: 'Remove follow-up' },
 ]
 
 function followUpValue(choice: FollowUpChoice): string | null {
@@ -125,9 +129,11 @@ export default function LeadDetailScreen() {
       kind: 'status' as const,
       id: `s-${entry.id}`,
       timestamp: entry.changedAt,
-      title: entry.fromStatusLabel
-        ? `${entry.fromStatusLabel} → ${entry.toStatusLabel}`
-        : `Status set to ${entry.toStatusLabel}`,
+      title: simplifyStatusText(
+        entry.fromStatusLabel
+          ? `${entry.fromStatusLabel} → ${entry.toStatusLabel}`
+          : `Status set to ${entry.toStatusLabel}`,
+      ),
       body: entry.note,
       meta: entry.changedByName,
       outcome: '',
@@ -156,7 +162,7 @@ export default function LeadDetailScreen() {
     const cleaned = phone.replace(/[^\d+]/g, '')
     if (!cleaned) return
     void Linking.openURL(`tel:${cleaned}`).catch(() =>
-      Alert.alert('Could not open phone dialer', phone),
+      Alert.alert('Could not open the phone app', phone),
     )
   }
 
@@ -214,7 +220,10 @@ export default function LeadDetailScreen() {
         <Card style={styles.headerCard}>
           <View style={styles.headerTop}>
             <Text style={styles.leadName}>{lead.fullName}</Text>
-            <Badge tone={leadStatusTone(lead.status)} label={lead.statusLabel} />
+            <Badge
+              tone={leadStatusTone(lead.status)}
+              label={leadStatusLabel(lead.status, lead.statusLabel)}
+            />
           </View>
           <Text style={styles.serviceLine}>
             {lead.serviceLabel} · {lead.location}
@@ -254,12 +263,12 @@ export default function LeadDetailScreen() {
           </View>
         </Card>
 
-        <SectionTitle title="Pipeline" />
+        <SectionTitle title="Request details" />
         <Card style={styles.sectionCard}>
-          <InfoRow label="Assignee" value={lead.assigneeName ?? 'Unassigned'} />
+          <InfoRow label="Assigned to" value={lead.assigneeName ?? 'Not assigned'} />
           <InfoRow
             label="Next follow-up"
-            value={formatDateTime(lead.nextFollowUpAt)}
+            value={formatDateTime(lead.nextFollowUpAt, 'No follow-up set')}
             danger={
               Boolean(
                 lead.nextFollowUpAt &&
@@ -270,27 +279,27 @@ export default function LeadDetailScreen() {
           />
           {lead.estimatedValueCentavos !== null ? (
             <InfoRow
-              label="Estimated value"
+              label="Estimated amount"
               value={formatCentavos(lead.estimatedValueCentavos)}
             />
           ) : null}
           {lead.status === 'lost' && lead.lostReasonLabel ? (
-            <InfoRow label="Loss reason" value={lead.lostReasonLabel} />
+            <InfoRow label="Why it was lost" value={lead.lostReasonLabel} />
           ) : null}
           {detail.relatedProject ? (
             <InfoRow
-              label="Converted project"
+              label="Project created"
               value={`${detail.relatedProject.code} · ${detail.relatedProject.title}`}
             />
           ) : null}
           {lead.source === 'website' || lead.utmSource || lead.utmCampaign ? (
             <InfoRow
-              label="Attribution"
+              label="Where it came from"
               value={[
-                lead.utmSource ? `source: ${lead.utmSource}` : '',
-                lead.utmMedium ? `medium: ${lead.utmMedium}` : '',
-                lead.utmCampaign ? `campaign: ${lead.utmCampaign}` : '',
-                lead.landingPath ? `landing: ${lead.landingPath}` : '',
+                lead.utmSource ? `Source: ${lead.utmSource}` : '',
+                lead.utmMedium ? `Ad type: ${lead.utmMedium}` : '',
+                lead.utmCampaign ? `Campaign: ${lead.utmCampaign}` : '',
+                lead.landingPath ? `Page: ${lead.landingPath}` : '',
               ]
                 .filter(Boolean)
                 .join(' · ') || 'Website form'}
@@ -304,23 +313,23 @@ export default function LeadDetailScreen() {
             <View style={styles.actionGrid}>
               <ActionButton
                 icon="create-outline"
-                label="Log activity"
+                label="Add Note or Call"
                 onPress={() => setActivityOpen(true)}
               />
               <ActionButton
                 icon="flag-outline"
-                label="Update status"
+                label="Change Status"
                 onPress={() => setStatusOpen(true)}
               />
               <ActionButton
                 icon="calendar-outline"
-                label="Follow-up"
+                label="Set Follow-up"
                 onPress={() => setFollowUpOpen(true)}
               />
               {canManage ? (
                 <ActionButton
                   icon="person-add-outline"
-                  label="Assign"
+                  label="Assign Staff"
                   onPress={() => setAssignOpen(true)}
                 />
               ) : null}
@@ -328,10 +337,10 @@ export default function LeadDetailScreen() {
           </>
         ) : null}
 
-        <SectionTitle title="Timeline" />
+        <SectionTitle title="History" />
         <Card style={styles.timelineCard}>
           {timeline.length === 0 ? (
-            <Text style={styles.emptyTimeline}>No activity yet.</Text>
+            <Text style={styles.emptyTimeline}>No history yet.</Text>
           ) : (
             timeline.map((item, index) => (
               <View
@@ -360,7 +369,7 @@ export default function LeadDetailScreen() {
                     {item.meta} · {formatDateTime(item.timestamp)}
                   </Text>
                   {item.outcome ? (
-                    <Text style={styles.timelineOutcome}>Outcome: {item.outcome}</Text>
+                    <Text style={styles.timelineOutcome}>Result: {item.outcome}</Text>
                   ) : null}
                   {item.body ? <Text style={styles.timelineBody}>{item.body}</Text> : null}
                 </View>
@@ -522,7 +531,7 @@ function LogActivityModal({
 
   async function submit() {
     if (!body.trim()) {
-      setError('Add a note or outcome for this activity.')
+      setError('Add a note or result first.')
       return
     }
     setSaving(true)
@@ -542,15 +551,15 @@ function LogActivityModal({
       setOutcome('')
       onClose()
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Could not save the activity.')
+      setError(caught instanceof ApiError ? caught.message : 'Could not save.')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <ModalSheet visible={visible} title="Log activity" onClose={onClose}>
-      <Text style={uiStyles.fieldLabel}>Activity type</Text>
+    <ModalSheet visible={visible} title="Add note or call" onClose={onClose}>
+      <Text style={uiStyles.fieldLabel}>Type</Text>
       <View style={styles.typeChipRow}>
         {ACTIVITY_TYPES.map((item) => {
           const active = type === item
@@ -568,7 +577,7 @@ function LogActivityModal({
         })}
       </View>
       <Field
-        label="Note / details"
+        label="Notes"
         value={body}
         onChangeText={setBody}
         placeholder="What happened?"
@@ -578,7 +587,7 @@ function LogActivityModal({
         inputStyle={{ minHeight: 96, textAlignVertical: 'top' }}
       />
       <Field
-        label="Outcome (optional)"
+        label="Result (optional)"
         value={outcome}
         onChangeText={setOutcome}
         placeholder="e.g. Interested, send estimate"
@@ -587,7 +596,7 @@ function LogActivityModal({
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalActions}>
         <Button label="Cancel" variant="ghost" onPress={onClose} style={{ flex: 1 }} />
-        <Button label="Save activity" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
+        <Button label="Save" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
       </View>
     </ModalSheet>
   )
@@ -624,7 +633,7 @@ function StatusModal({
       return
     }
     if (status === 'lost' && !lostReasonId) {
-      setError('Choose a loss reason before marking this lead as Lost.')
+      setError('Choose a reason before marking this request as Lost.')
       return
     }
     setSaving(true)
@@ -645,14 +654,14 @@ function StatusModal({
       await onSaved()
       onClose()
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Could not update the status.')
+      setError(caught instanceof ApiError ? caught.message : 'Could not save the status.')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <ModalSheet visible={visible} title="Update status" onClose={onClose}>
+    <ModalSheet visible={visible} title="Change status" onClose={onClose}>
       <ScrollView style={{ maxHeight: 420 }}>
         <View style={styles.statusList}>
           {allowedStatuses.map((item) => {
@@ -665,7 +674,7 @@ function StatusModal({
                 style={[styles.statusOption, active && styles.statusOptionActive]}
               >
                 <Text style={[styles.statusOptionText, active && styles.statusOptionTextActive]}>
-                  {LEAD_STATUS_LABELS[item]}
+                  {leadStatusLabel(item, LEAD_STATUS_LABELS[item])}
                   {isCurrent ? ' (current)' : ''}
                 </Text>
                 {active ? <Ionicons name="checkmark-circle" size={18} color={colors.blue} /> : null}
@@ -676,7 +685,7 @@ function StatusModal({
 
         {status === 'lost' ? (
           <View style={{ marginTop: 12 }}>
-            <Text style={uiStyles.fieldLabel}>Loss reason</Text>
+            <Text style={uiStyles.fieldLabel}>Why was it lost?</Text>
             {loadingReasons ? (
               <ActivityIndicator color={colors.blue} />
             ) : (
@@ -698,10 +707,10 @@ function StatusModal({
               </View>
             )}
             <Field
-              label="Lost note (optional)"
+              label="Notes (optional)"
               value={lostNote}
               onChangeText={setLostNote}
-              placeholder="Any context for the loss"
+              placeholder="Anything else to remember"
               style={{ marginTop: 12 }}
             />
           </View>
@@ -710,7 +719,7 @@ function StatusModal({
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalActions}>
         <Button label="Cancel" variant="ghost" onPress={onClose} style={{ flex: 1 }} />
-        <Button label="Save status" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
+        <Button label="Save" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
       </View>
     </ModalSheet>
   )
@@ -742,14 +751,14 @@ function FollowUpModal({
       await onSaved()
       onClose()
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Could not update the follow-up.')
+      setError(caught instanceof ApiError ? caught.message : 'Could not save the follow-up.')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <ModalSheet visible={visible} title="Next follow-up" onClose={onClose}>
+    <ModalSheet visible={visible} title="Set next follow-up" onClose={onClose}>
       <View style={styles.statusList}>
         {FOLLOW_UP_CHOICES.map((option) => {
           const active = choice === option.key
@@ -770,7 +779,7 @@ function FollowUpModal({
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalActions}>
         <Button label="Cancel" variant="ghost" onPress={onClose} style={{ flex: 1 }} />
-        <Button label="Save follow-up" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
+        <Button label="Save" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
       </View>
     </ModalSheet>
   )
@@ -808,14 +817,14 @@ function AssignModal({
       await onSaved()
       onClose()
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Could not update the assignee.')
+      setError(caught instanceof ApiError ? caught.message : 'Could not save the assignment.')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <ModalSheet visible={visible} title="Assign lead" onClose={onClose}>
+    <ModalSheet visible={visible} title="Assign request" onClose={onClose}>
       {loadingUsers ? (
         <ActivityIndicator color={colors.blue} />
       ) : (
@@ -828,7 +837,7 @@ function AssignModal({
               <Text
                 style={[styles.statusOptionText, assigneeId === '' && styles.statusOptionTextActive]}
               >
-                Unassigned
+                Not assigned
               </Text>
               {assigneeId === '' ? (
                 <Ionicons name="checkmark-circle" size={18} color={colors.blue} />
@@ -855,7 +864,7 @@ function AssignModal({
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalActions}>
         <Button label="Cancel" variant="ghost" onPress={onClose} style={{ flex: 1 }} />
-        <Button label="Save assignee" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
+        <Button label="Save" loading={saving} onPress={() => void submit()} style={{ flex: 1 }} />
       </View>
     </ModalSheet>
   )

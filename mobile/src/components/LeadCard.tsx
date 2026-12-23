@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons'
 import type { LeadSummary } from '@/api/types'
 import { Badge } from '@/components/ui'
 import { formatPesos, relativeTime } from '@/lib/format'
-import { leadStatusTone } from '@/lib/leadStatus'
+import { leadStatusLabel, leadStatusTone } from '@/lib/leadStatus'
 import { colors, shadows } from '@/theme/colors'
 
 type IconName = keyof typeof Ionicons.glyphMap
@@ -39,14 +39,17 @@ export function LeadCard({
               {lead.serviceLabel} · {lead.location}
             </Text>
           </View>
-          <Badge tone={leadStatusTone(lead.status)} label={lead.statusLabel} />
+          <Badge
+            tone={leadStatusTone(lead.status)}
+            label={leadStatusLabel(lead.status, lead.statusLabel)}
+          />
         </View>
 
         <View style={styles.valueRow}>
           {hasValue ? (
             <Text style={styles.value}>{formatPesos(lead.estimatedValueCentavos)}</Text>
           ) : (
-            <Text style={styles.valueEmpty}>Estimate pending</Text>
+            <Text style={styles.valueEmpty}>No estimate yet</Text>
           )}
           <View style={styles.timeWrap}>
             {followUpOverdue ? (
@@ -57,7 +60,7 @@ export function LeadCard({
               numberOfLines={1}
             >
               {followUpOverdue
-                ? `Overdue · ${relativeTime(lead.createdAt)}`
+                ? `Needs follow-up · ${relativeTime(lead.createdAt)}`
                 : `${relativeTime(lead.createdAt)} · ${lead.sourceLabel}`}
             </Text>
           </View>
