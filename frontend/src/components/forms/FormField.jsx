@@ -5,7 +5,7 @@ export default function FormField({ id, label, error, required = false, classNam
     <div className={className}>
       <label
         htmlFor={id}
-        className="mb-2 flex items-center gap-1.5 text-[0.78rem] font-bold uppercase tracking-[0.1em] text-ink"
+        className="mb-2 flex items-center gap-1.5 text-[0.78rem] font-bold uppercase leading-tight tracking-[0.1em] text-ink sm:min-h-[2.1rem]"
       >
         {label}
         {required && (
