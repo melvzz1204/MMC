@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+coverage/
+
+# Mobile build artifacts
+mobile/.expo
+mobile/dist
+mobile/android
+mobile/ios
+mobile/*.jks
+mobile/*.p8
+mobile/*.p12
+mobile/*.mobileprovision
+mobile/google-services.json
+
+# Include Android Firebase config in EAS cloud builds without committing it to git
+!mobile/google-services.json
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Runtime data and staging assets
+backend/data/*.json
+backend/data/*.tmp
+backend/data/uploads/
+frontend/.asset-staging/
+frontend/.asset-backup/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

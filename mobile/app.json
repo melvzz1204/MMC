@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "MMC Ops",
+    "slug": "mmc-ops",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "mmcops",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#0a1f34"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mmc.ops",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.mmc.ops",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#091a2a"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#f4c542"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0e3d4c90-fdde-4c7c-a813-b295f2ac5785"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "owner": "melvzqwerty",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0e3d4c90-fdde-4c7c-a813-b295f2ac5785"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "mmc-construction-services",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page, staff operations dashboard, and API for M.M. Carpio Construction Services",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "mobile",
+    "packages/shared"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently --names API,WORKER,WEB --prefix-colors blue,magenta,yellow \"npm run dev -w backend\" \"npm run worker -w backend\" \"npm run dev -w frontend\"",
+    "mobile": "npm run start -w mobile",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "preview": "npm run preview -w frontend",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
