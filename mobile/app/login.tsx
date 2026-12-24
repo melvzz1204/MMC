@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import Constants from 'expo-constants'
 import { Ionicons } from '@expo/vector-icons'
@@ -22,12 +23,31 @@ type FocusedField = 'email' | 'password' | null
 
 export default function LoginScreen() {
   const { login } = useAuth()
+  const insets = useSafeAreaInsets()
+  const scrollRef = useRef<any>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [focused, setFocused] = useState<FocusedField>(null)
+  const [keyboardVisible, setKeyboardVisible] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+    const showSub = Keyboard.addListener(showEvent, () => setKeyboardVisible(true))
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false))
+    return () => {
+      showSub.remove()
+      hideSub.remove()
+    }
+  }, [])
+
+  function handlePasswordFocus() {
+    setFocused('password')
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 180)
+  }
 
   async function handleSubmit() {
     if (submitting) return
@@ -54,26 +74,33 @@ export default function LoginScreen() {
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      <View style={styles.hero}>
-        <View style={styles.orbOne} />
-        <View style={styles.orbTwo} />
-        <SafeAreaView edges={['top']} style={styles.heroSafe}>
-          <View style={styles.brandWrap}>
-            <Text style={styles.brandTitle}>
-              MMC <Text style={styles.brandTitleGold}>OPS</Text>
-            </Text>
-            <Text style={styles.brandSub}>Construction Management App</Text>
-          </View>
-        </SafeAreaView>
-      </View>
+      {!keyboardVisible ? (
+        <View style={styles.hero}>
+          <View style={styles.orbOne} />
+          <View style={styles.orbTwo} />
+          <SafeAreaView edges={['top']} style={styles.heroSafe}>
+            <View style={styles.brandWrap}>
+              <Text style={styles.brandTitle}>
+                MMC <Text style={styles.brandTitleGold}>OPS</Text>
+              </Text>
+              <Text style={styles.brandSub}>Construction Management App</Text>
+            </View>
+          </SafeAreaView>
+        </View>
+      ) : null}
 
       <KeyboardAvoidingView
         style={styles.formWrap}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.formContent}
+          ref={scrollRef}
+          contentContainerStyle={[
+            styles.formContent,
+            keyboardVisible && { paddingTop: insets.top + 12 },
+          ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
@@ -117,7 +144,7 @@ export default function LoginScreen() {
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
-                  onFocus={() => setFocused('password')}
+                  onFocus={handlePasswordFocus}
                   onBlur={() => setFocused(null)}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
