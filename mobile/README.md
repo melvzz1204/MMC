@@ -68,7 +68,9 @@ npx eas-cli build --platform ios --profile preview
 
 For iOS ad hoc installs, register devices first with `npx eas-cli device:create`. For easiest iOS distribution, submit the build to TestFlight (`npx eas-cli submit --platform ios`).
 
-Set the production API URL for builds by adding an env block to `eas.json` profiles:
+Set the production API URL in both places:
+
+1. **Builds** — add an env block to `eas.json` profiles:
 
 ```json
 "preview": {
@@ -76,6 +78,15 @@ Set the production API URL for builds by adding an env block to `eas.json` profi
   "env": { "EXPO_PUBLIC_API_URL": "https://your-api.example.com/api" }
 }
 ```
+
+2. **EAS Updates** — `eas update --environment preview` reads EAS environment variables, not `.env` files. Set it once per environment:
+
+```powershell
+npx eas-cli env:create --environment preview --name EXPO_PUBLIC_API_URL --value "https://mmc-ops-api.onrender.com/api" --visibility plaintext
+npx eas-cli env:create --environment production --name EXPO_PUBLIC_API_URL --value "https://mmc-ops-api.onrender.com/api" --visibility plaintext
+```
+
+Without the EAS environment variable, update bundles fall back to the local-dev default API URL (`localhost`/`10.0.2.2`) and mobile login fails with "Cannot connect to the server".
 
 Production builds require HTTPS for the API (Android blocks cleartext HTTP in release builds).
 
