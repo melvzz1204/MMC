@@ -8,9 +8,6 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
-    "splash": {
-      "backgroundColor": "#0a1f34"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mmc.ops",
@@ -32,6 +29,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0a1f34"
+        }
+      ],
       [
         "expo-notifications",
         {
