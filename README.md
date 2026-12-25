@@ -343,6 +343,8 @@ Company facts come from the 2026 profile. No testimonials, ratings, or unverifie
 
 ## Deployment
 
+For the mobile Ads tab and social account connections (Render env, Meta/LinkedIn/TikTok apps, client guide), see [docs/ads-social-setup.md](docs/ads-social-setup.md).
+
 ### 1. Build and host the frontend
 
 ```powershell
