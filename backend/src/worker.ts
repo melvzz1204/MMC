@@ -16,7 +16,7 @@ async function start() {
   const mailService = createMailService({ smtp: config.smtp, logger: console })
   console.log(`MMC worker started (${mailService.enabled ? 'email enabled' : 'email notifications disabled'}).`)
 
-  const loop = startWorkerLoop({ mailService, logger: console })
+  const loop = startWorkerLoop({ mailService, logger: console, config })
   const stop = async () => {
     loop.stop()
     await loop.done.catch(() => undefined)

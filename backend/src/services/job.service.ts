@@ -6,6 +6,7 @@ export const JOB_TYPES = {
   PASSWORD_RESET_EMAIL: 'auth.password_reset',
   DAILY_DIGEST_BUILD: 'reports.daily_digest_build',
   DAILY_DIGEST: 'reports.daily_digest',
+  AD_PUBLISH: 'ads.publish',
 } as const
 
 export interface EnqueueJobInput {

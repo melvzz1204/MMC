@@ -197,3 +197,80 @@ export interface LossReason {
   sortOrder: number
   isActive: boolean
 }
+
+export type AdPlatform = 'facebook' | 'instagram' | 'tiktok' | 'linkedin'
+
+export interface AdMedia {
+  id: string
+  kind: 'image' | 'video'
+  mimeType: string
+  originalName: string
+  size: number
+  width: number | null
+  height: number | null
+  durationSeconds: number | null
+  previewUrl: string
+  createdAt: string
+}
+
+export interface AdConnection {
+  id: string
+  platform: AdPlatform
+  platformLabel: string
+  accountId: string
+  accountName: string
+  accountHandle: string
+  avatarUrl: string
+  status: 'connected' | 'expired' | 'revoked'
+  expiresAt: string | null
+  connected: boolean
+  directPublishEnabled: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdPlatformInfo {
+  platform: AdPlatform
+  label: string
+  configured: boolean
+  directPublishEnabled: boolean
+  connections: AdConnection[]
+}
+
+export interface AdsConnectionsResponse {
+  platforms: AdPlatformInfo[]
+  connections: AdConnection[]
+}
+
+export interface AdPostTarget {
+  id: string
+  platform: AdPlatform
+  platformLabel: string
+  connectionId: string
+  accountName: string
+  status: 'pending' | 'publishing' | 'published' | 'failed'
+  platformPostId: string
+  errorCode: string
+  errorMessage: string
+  attempts: number
+  publishedAt: string | null
+}
+
+export interface AdPost {
+  id: string
+  caption: string
+  status: 'publishing' | 'published' | 'partial' | 'failed'
+  media: {
+    id: string
+    kind: 'image' | 'video'
+    mimeType: string
+    originalName: string
+    width: number | null
+    height: number | null
+    durationSeconds: number | null
+    previewUrl: string
+  } | null
+  targets: AdPostTarget[]
+  createdAt: string
+  updatedAt: string
+}

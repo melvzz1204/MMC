@@ -84,6 +84,24 @@ export function createTestContext(options: { quoteLimiter?: any; authLimiter?: a
       s3SecretAccessKey: '',
       s3ForcePathStyle: false,
     },
+    ads: {
+      oauthBaseUrl: 'http://localhost:5050',
+      tokenEncryptionKey: Buffer.alloc(32, 7).toString('base64'),
+      meta: { appId: '', appSecret: '', graphVersion: 'v24.0' },
+      linkedin: {
+        clientId: '',
+        clientSecret: '',
+        organizationId: '',
+        scopes: 'w_organization_social',
+        apiVersion: '202506',
+      },
+      tiktok: {
+        clientKey: '',
+        clientSecret: '',
+        directPublishEnabled: false,
+        privacyLevel: 'SELF_ONLY',
+      },
+    },
     smtp: { host: '', port: 587, secure: false, user: '', pass: '', from: '', notifyTo: '' },
     expoAccessToken: '',
   }

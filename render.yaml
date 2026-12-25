@@ -41,3 +41,31 @@ services:
         value: "587"
       - key: SMTP_SECURE
         value: "false"
+      - key: ADS_OAUTH_BASE_URL
+        value: https://mmc-ops-api.onrender.com
+      - key: ADS_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_GRAPH_VERSION
+        value: v24.0
+      - key: LINKEDIN_CLIENT_ID
+        sync: false
+      - key: LINKEDIN_CLIENT_SECRET
+        sync: false
+      - key: LINKEDIN_ORGANIZATION_ID
+        sync: false
+      - key: LINKEDIN_SCOPES
+        value: w_organization_social
+      - key: LINKEDIN_API_VERSION
+        value: "202506"
+      - key: TIKTOK_CLIENT_KEY
+        sync: false
+      - key: TIKTOK_CLIENT_SECRET
+        sync: false
+      - key: TIKTOK_DIRECT_PUBLISH_ENABLED
+        value: "false"
+      - key: TIKTOK_PRIVACY_LEVEL
+        value: SELF_ONLY

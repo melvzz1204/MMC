@@ -90,6 +90,15 @@ Without the EAS environment variable, update bundles fall back to the local-dev 
 
 Production builds require HTTPS for the API (Android blocks cleartext HTTP in release builds).
 
+## Ads & social publishing
+
+Admins and managers get an **Ads** tab in the bottom navigation. They can upload an image (JPG/PNG/WebP, max 10 MB) or short MP4 video (max 50 MB), write a caption, choose connected accounts, and publish with one tap.
+
+- **Storage**: uploaded media is stored through the backend `FileStorage` driver. Configure Cloudflare R2 on the backend (`STORAGE_DRIVER=s3`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`) so media survives restarts and can be fetched by social platforms.
+- **Connections**: OAuth is handled by the backend; the app opens the platform login in the browser and returns via `mmcops://ads/connected`. Callback URLs are `${ADS_OAUTH_BASE_URL}/api/mobile/ads/oauth/{meta|linkedin|tiktok}/callback`. Tokens are encrypted on the server with `ADS_TOKEN_ENCRYPTION_KEY`.
+- **Platforms**: Facebook Page + Instagram Business use one Meta app; LinkedIn uses the organization configured by `LINKEDIN_ORGANIZATION_ID`; TikTok direct posting stays disabled until the TikTok app is approved (`TIKTOK_DIRECT_PUBLISH_ENABLED=true`). **Share from phone** is available on every post as a fallback.
+- **Native packages**: `expo-image-picker`, `expo-video`, `expo-sharing`, and `expo-web-browser` require a fresh preview/development build (EAS Update alone cannot add these modules).
+
 ## Push notifications
 
 1. In `app.json`, replace `REPLACE_WITH_EAS_PROJECT_ID` (usually done by `eas init`).

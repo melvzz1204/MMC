@@ -73,8 +73,10 @@ async function request<T>(
     headers.Authorization = `Bearer ${accessToken}`
   }
 
-  let body: string | undefined
-  if (options.body !== undefined) {
+  let body: any
+  if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+    body = options.body
+  } else if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(options.body)
   }

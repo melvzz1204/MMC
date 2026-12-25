@@ -39,7 +39,7 @@ export function createApiRouter({
   )
   api.use('/quotes', createQuoteRouter({ quotesLimiter: quoteLimiter, logger }))
   api.use('/analytics', createAnalyticsRouter({ analyticsLimiter }))
-  api.use('/mobile', createMobileRouter({ authLimiter }))
+  api.use('/mobile', createMobileRouter({ authLimiter, config }))
 
   const admin = Router()
   admin.use(createOriginGuard(config.clientOrigins, { allowLocalDev: !config.isProduction }))

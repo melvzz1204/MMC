@@ -18,7 +18,7 @@ function tabIcon(active: IconName, inactive: IconName) {
 }
 
 export default function TabsLayout() {
-  const { canViewWebsiteAnalytics } = useAuth()
+  const { canViewWebsiteAnalytics, can } = useAuth()
   const { unreadCount } = useNotifications()
   const insets = useSafeAreaInsets()
 
@@ -63,6 +63,14 @@ export default function TabsLayout() {
         options={{
           title: 'Quotes',
           tabBarIcon: tabIcon('document-text', 'document-text-outline'),
+        }}
+      />
+      <Tabs.Screen
+        name="ads"
+        options={{
+          title: 'Ads',
+          href: can('ads.manage') ? undefined : null,
+          tabBarIcon: tabIcon('megaphone', 'megaphone-outline'),
         }}
       />
       <Tabs.Screen

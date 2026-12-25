@@ -37,6 +37,22 @@ export function createAnalyticsLimiter({ windowMs = 10 * 60 * 1000, limit = 120 
   })
 }
 
+export function createAdsWriteLimiter({ windowMs = 60 * 1000, limit = 30 } = {}) {
+  return rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: (req) =>
+      (req as any).auth?.user?.id
+        ? String((req as any).auth.user.id)
+        : ipKeyGenerator(req.ip ?? ''),
+    handler: (_req, _res, next) => {
+      next(new AppError('Too many ad requests. Please wait a moment and try again.', { status: 429, code: 'RATE_LIMITED' }))
+    },
+  })
+}
+
 export function createAuthLimiter({
   windowMs = 15 * 60 * 1000,
   limit = 10,

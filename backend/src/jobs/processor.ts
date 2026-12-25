@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import type { AppConfig } from '../config/env'
 import type { MailService, DailyDigestPayload } from '../services/mail.service'
+import { processAdPublishJob } from '../modules/ads/ads.service'
 import { JOB_TYPES, enqueueJob } from '../services/job.service'
 import { Job, Lead, User } from '../db/models'
 import type { AuthContext } from '../types/auth'
@@ -71,7 +73,11 @@ async function buildDigests(mailService: MailService) {
 
 export async function processJob(
   job: any,
-  { mailService, logger = console }: { mailService: MailService; logger?: Pick<Console, 'error'> },
+  {
+    mailService,
+    logger = console,
+    config,
+  }: { mailService: MailService; logger?: Pick<Console, 'error'>; config?: AppConfig },
 ) {
   const payload = job.payload ?? {}
 
@@ -103,6 +109,14 @@ export async function processJob(
       await mailService.sendDailyDigest(payload as any)
       return
     }
+    case JOB_TYPES.AD_PUBLISH: {
+      if (!config) {
+        logger.error('Ads publish job skipped: server config was not provided.')
+        return
+      }
+      await processAdPublishJob(payload as any, config)
+      return
+    }
     default:
       logger.error('Unknown background job type skipped.', { jobType: String(job.type) })
   }
@@ -113,11 +127,13 @@ export async function processAvailableJobs({
   workerId = `worker-${randomUUID()}`,
   batchSize = 10,
   logger = console,
+  config,
 }: {
   mailService: MailService
   workerId?: string
   batchSize?: number
   logger?: Pick<Console, 'error'>
+  config?: AppConfig
 }): Promise<number> {
   let processed = 0
 
@@ -156,7 +172,7 @@ export async function processAvailableJobs({
     }
 
     try {
-      await processJob(job, { mailService, logger })
+      await processJob(job, { mailService, logger, config })
       processed += 1
       await Job.updateOne(
         { _id: job._id },

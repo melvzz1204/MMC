@@ -23,7 +23,7 @@ async function start() {
   let inlineWorker: WorkerLoopHandle | null = null
   if (config.inlineWorker) {
     const mailService = createMailService({ smtp: config.smtp, logger: console })
-    inlineWorker = startWorkerLoop({ mailService, logger: console })
+    inlineWorker = startWorkerLoop({ mailService, logger: console, config })
     console.log('Inline background worker started.')
   }
 

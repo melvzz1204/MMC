@@ -1,3 +1,4 @@
+import type { AppConfig } from '../config/env'
 import type { MailService } from '../services/mail.service'
 import { processAvailableJobs, scheduleNextDigest } from './processor'
 
@@ -12,10 +13,12 @@ export function startWorkerLoop({
   mailService,
   logger = console,
   pollMs = POLL_MS,
+  config,
 }: {
   mailService: MailService
   logger?: Pick<Console, 'error'>
   pollMs?: number
+  config?: AppConfig
 }): WorkerLoopHandle {
   let running = true
   let wake: (() => void) | null = null
@@ -39,7 +42,7 @@ export function startWorkerLoop({
     while (running) {
       let processed = 0
       try {
-        processed = await processAvailableJobs({ mailService, logger })
+        processed = await processAvailableJobs({ mailService, logger, config })
       } catch (error: any) {
         logger.error(`Worker loop error (${error?.name ?? 'Error'}).`)
       }

@@ -26,6 +26,7 @@ export const PERMISSIONS = [
   'files.upload',
   'reports.view',
   'reports.export',
+  'ads.manage',
   'settings.view',
   'settings.manage',
   'users.invite',
@@ -48,6 +49,7 @@ const VIEW_PERMISSIONS: Permission[] = [
 
 const MANAGER_PERMISSIONS: Permission[] = [
   ...VIEW_PERMISSIONS,
+  'ads.manage',
   'leads.edit',
   'leads.assign',
   'leads.convert',
@@ -302,6 +304,15 @@ export const mobileDeviceDeleteSchema = z.object({
 export const PUSH_CHANNEL_DEFAULT = 'default'
 export const PUSH_CHANNEL_IMPORTANT = 'quote-alerts'
 export const PUSH_VIBRATION_PATTERN: number[] = [0, 450, 200, 450, 200, 700]
+
+export const AD_PLATFORMS = ['facebook', 'instagram', 'tiktok', 'linkedin'] as const
+export type AdPlatform = (typeof AD_PLATFORMS)[number]
+export const AD_PLATFORM_LABELS: Record<AdPlatform, string> = {
+  facebook: 'Facebook Page',
+  instagram: 'Instagram Business',
+  tiktok: 'TikTok',
+  linkedin: 'LinkedIn',
+}
 
 export const userUpdateSchema = z.object({
   fullName: z.string().trim().min(2).max(100).optional(),

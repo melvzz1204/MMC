@@ -451,6 +451,94 @@ const pushTokenSchema = new Schema(
 pushTokenSchema.index({ token: 1 }, { unique: true })
 pushTokenSchema.index({ userId: 1 })
 
+const adMediaSchema = new Schema(
+  {
+    uploadedBy: { type: ObjectId, ref: 'User', required: true },
+    originalName: { type: String, required: true },
+    mimeType: { type: String, required: true },
+    size: { type: Number, required: true },
+    width: { type: Number, default: null },
+    height: { type: Number, default: null },
+    durationSeconds: { type: Number, default: null },
+    kind: { type: String, enum: ['image', 'video'], required: true },
+    storageKey: { type: String, required: true },
+  },
+  { ...timestamps, collection: 'ad_media' },
+)
+adMediaSchema.index({ createdAt: -1 })
+
+const socialConnectionSchema = new Schema(
+  {
+    platform: { type: String, enum: ['facebook', 'instagram', 'tiktok', 'linkedin'], required: true },
+    accountId: { type: String, required: true },
+    accountName: { type: String, required: true },
+    accountHandle: { type: String, default: '' },
+    avatarUrl: { type: String, default: '' },
+    accessTokenEnc: { type: String, required: true },
+    refreshTokenEnc: { type: String, default: '' },
+    expiresAt: { type: Date, default: null },
+    scopes: { type: [String], default: [] },
+    status: { type: String, enum: ['connected', 'expired', 'revoked'], default: 'connected' },
+    connectedBy: { type: ObjectId, ref: 'User', default: null },
+    metadata: { type: Schema.Types.Mixed, default: {} },
+  },
+  { ...timestamps, collection: 'social_connections' },
+)
+socialConnectionSchema.index({ platform: 1, accountId: 1 }, { unique: true })
+
+const adPostTargetSchema = new Schema(
+  {
+    platform: { type: String, enum: ['facebook', 'instagram', 'tiktok', 'linkedin'], required: true },
+    connectionId: { type: ObjectId, ref: 'SocialConnection', required: true },
+    accountName: { type: String, default: '' },
+    status: {
+      type: String,
+      enum: ['pending', 'publishing', 'published', 'failed'],
+      default: 'pending',
+    },
+    platformPostId: { type: String, default: '' },
+    errorCode: { type: String, default: '' },
+    errorMessage: { type: String, default: '' },
+    attempts: { type: Number, default: 0 },
+    publishedAt: { type: Date, default: null },
+  },
+  { _id: true },
+)
+
+const adPostSchema = new Schema(
+  {
+    uploaderId: { type: ObjectId, ref: 'User', required: true },
+    mediaId: { type: ObjectId, ref: 'AdMedia', required: true },
+    caption: { type: String, default: '' },
+    status: {
+      type: String,
+      enum: ['publishing', 'published', 'partial', 'failed'],
+      default: 'publishing',
+    },
+    targets: { type: [adPostTargetSchema], default: [] },
+  },
+  { ...timestamps, collection: 'ad_posts' },
+)
+adPostSchema.index({ createdAt: -1 })
+adPostSchema.index({ uploaderId: 1, createdAt: -1 })
+
+const oauthStateSchema = new Schema(
+  {
+    stateHash: { type: String, required: true },
+    userId: { type: ObjectId, ref: 'User', required: true },
+    platform: { type: String, enum: ['facebook', 'instagram', 'tiktok', 'linkedin'], required: true },
+    expiresAt: { type: Date, required: true },
+  },
+  { ...timestamps, collection: 'ad_oauth_states' },
+)
+oauthStateSchema.index({ stateHash: 1 }, { unique: true })
+oauthStateSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+
+export const AdMedia: Model<any> = model('AdMedia', adMediaSchema)
+export const SocialConnection: Model<any> = model('SocialConnection', socialConnectionSchema)
+export const AdPost: Model<any> = model('AdPost', adPostSchema)
+export const OAuthState: Model<any> = model('OAuthState', oauthStateSchema)
+
 export const AnalyticsEvent: Model<any> = model('AnalyticsEvent', analyticsEventSchema)
 export const Notification: Model<any> = model('Notification', notificationSchema)
 export const MobileSession: Model<any> = model('MobileSession', mobileSessionSchema)

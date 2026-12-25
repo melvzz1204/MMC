@@ -89,8 +89,32 @@ export interface AppConfig {
   uploadDir: string
   uploadMaxBytes: number
   storage: StorageConfig
+  ads: AdsConfig
   smtp: SmtpConfig
   expoAccessToken: string
+}
+
+export interface AdsConfig {
+  oauthBaseUrl: string
+  tokenEncryptionKey: string
+  meta: {
+    appId: string
+    appSecret: string
+    graphVersion: string
+  }
+  linkedin: {
+    clientId: string
+    clientSecret: string
+    organizationId: string
+    scopes: string
+    apiVersion: string
+  }
+  tiktok: {
+    clientKey: string
+    clientSecret: string
+    directPublishEnabled: boolean
+    privacyLevel: string
+  }
 }
 
 export interface StorageConfig {
@@ -118,6 +142,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   const nodeEnv = env.NODE_ENV || 'development'
+  const port = resolvePort(env.PORT)
 
   const storageDriver = String(env.STORAGE_DRIVER ?? 'local').trim().toLowerCase()
   if (storageDriver !== 'local' && storageDriver !== 's3') {
@@ -146,10 +171,54 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     }
   }
 
+  const rawOauthBase = String(env.ADS_OAUTH_BASE_URL ?? `http://localhost:${port}`)
+    .trim()
+    .replace(/\/+$/, '')
+  try {
+    const parsed = new URL(rawOauthBase)
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('protocol')
+  } catch {
+    throw new Error('ADS_OAUTH_BASE_URL must be a valid http(s) URL.')
+  }
+  const ads: AdsConfig = {
+    oauthBaseUrl: rawOauthBase,
+    tokenEncryptionKey: String(env.ADS_TOKEN_ENCRYPTION_KEY ?? '').trim(),
+    meta: {
+      appId: String(env.META_APP_ID ?? '').trim(),
+      appSecret: String(env.META_APP_SECRET ?? '').trim(),
+      graphVersion: String(env.META_GRAPH_VERSION ?? 'v24.0').trim() || 'v24.0',
+    },
+    linkedin: {
+      clientId: String(env.LINKEDIN_CLIENT_ID ?? '').trim(),
+      clientSecret: String(env.LINKEDIN_CLIENT_SECRET ?? '').trim(),
+      organizationId: String(env.LINKEDIN_ORGANIZATION_ID ?? '').trim(),
+      scopes: String(env.LINKEDIN_SCOPES ?? 'w_organization_social').trim(),
+      apiVersion: String(env.LINKEDIN_API_VERSION ?? '202506').trim() || '202506',
+    },
+    tiktok: {
+      clientKey: String(env.TIKTOK_CLIENT_KEY ?? '').trim(),
+      clientSecret: String(env.TIKTOK_CLIENT_SECRET ?? '').trim(),
+      directPublishEnabled: parseBoolean(env.TIKTOK_DIRECT_PUBLISH_ENABLED),
+      privacyLevel: String(env.TIKTOK_PRIVACY_LEVEL ?? 'SELF_ONLY').trim() || 'SELF_ONLY',
+    },
+  }
+  const anyConnectorConfigured =
+    Boolean(ads.meta.appId && ads.meta.appSecret) ||
+    Boolean(ads.linkedin.clientId && ads.linkedin.clientSecret) ||
+    Boolean(ads.tiktok.clientKey && ads.tiktok.clientSecret)
+  if (anyConnectorConfigured) {
+    const keyBytes = Buffer.from(ads.tokenEncryptionKey, 'base64')
+    if (keyBytes.length !== 32) {
+      throw new Error(
+        'ADS_TOKEN_ENCRYPTION_KEY must be set to a base64-encoded 32-byte key when social connectors are configured.',
+      )
+    }
+  }
+
   return {
     nodeEnv,
     isProduction: nodeEnv === 'production',
-    port: resolvePort(env.PORT),
+    port,
     clientOrigins: parseOrigins(env.CLIENT_ORIGINS),
     mongoUri,
     mongoDbName,
@@ -167,6 +236,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     uploadDir: path.resolve(backendRoot, env.UPLOAD_DIR || 'data/uploads'),
     uploadMaxBytes: parsePositiveInteger(env.UPLOAD_MAX_BYTES, 'UPLOAD_MAX_BYTES', 10 * 1024 * 1024),
     storage: s3,
+    ads,
     smtp: {
       host: String(env.SMTP_HOST ?? '').trim(),
       port: parsePositiveInteger(env.SMTP_PORT, 'SMTP_PORT', 587),

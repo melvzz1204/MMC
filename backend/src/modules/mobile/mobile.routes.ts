@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import type { AppConfig } from '../../config/env'
 import {
   activityCreateSchema,
   leadUpdateSchema,
@@ -30,8 +31,13 @@ import {
   refreshMobile,
 } from './mobileAuth.service'
 import { getMobileHome, getMobileWebsiteAnalytics } from './mobile.service'
+import {
+  adsPublicMediaHandler,
+  createAdsOAuthRouter,
+  createAdsRouter,
+} from '../ads/ads.routes'
 
-export function createMobileRouter({ authLimiter }: { authLimiter: any }) {
+export function createMobileRouter({ authLimiter, config }: { authLimiter: any; config: AppConfig }) {
   const router = Router()
   const authenticate = createMobileAuthMiddleware()
 
@@ -87,7 +93,12 @@ export function createMobileRouter({ authLimiter }: { authLimiter: any }) {
     }),
   )
 
+  router.use('/ads/oauth', createAdsOAuthRouter({ config }))
+  router.get('/ads/media-public', adsPublicMediaHandler(config))
+
   router.use(authenticate)
+
+  router.use('/ads', createAdsRouter({ config }))
 
   router.get(
     '/me',

@@ -2,7 +2,7 @@
   "expo": {
     "name": "MMC Ops",
     "slug": "mmc-ops",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "scheme": "mmcops",
     "userInterfaceStyle": "light",
@@ -40,6 +40,15 @@
         {
           "icon": "./assets/notification-icon.png",
           "color": "#f4c542"
+        }
+      ],
+      "expo-video",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow MMC Ops to choose photos and videos for ads."
         }
       ]
     ],
